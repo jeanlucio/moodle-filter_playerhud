@@ -135,7 +135,8 @@ div.ph-drop-image-container {
     position: relative;
     text-align: center;
     vertical-align: top;
-    margin-bottom: 14px;
+    /* Leaves room for the cooldown badge, which hangs 18px below the container and would cover the next line. */
+    margin-bottom: 24px;
     margin-inline-end: 5px;
     margin-inline-start: 4px;
 }
