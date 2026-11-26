@@ -319,8 +319,14 @@ div.playerhud-widget-container.playerhud-widget-container div.ph-widget-avatar i
     object-fit: cover;
     display: block;
 }
+/*
+ * The widget lays itself out by the room it has, not by the window: a narrow course column (a course format,
+ * a side panel, browser zoom) never matches the small-screen media queries. The centre asks for 240px
+ * instead of the width of its own content, so when the three columns no longer fit, the actions move to a
+ * full-width row below. The huge grow factor keeps the actions at their basis while they share a row.
+ */
 div.playerhud-widget-container.playerhud-widget-container div.ph-widget-center {
-    flex-grow: 1;
+    flex: 999 1 240px;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -349,6 +355,7 @@ div.playerhud-widget-container.playerhud-widget-container div.ph-widget-center d
 
 @media (max-width: 767.98px) {
     div.playerhud-widget-container.playerhud-widget-container div.ph-widget-center {
+        flex: 0 0 auto;
         width: 100%;
         min-width: 100%;
         border-inline-end: none;
@@ -358,10 +365,11 @@ div.playerhud-widget-container.playerhud-widget-container div.ph-widget-center d
     }
 }
 div.playerhud-widget-container.playerhud-widget-container div.ph-widget-right {
+    flex: 1 0 180px;
     min-width: 180px;
-    width: 180px;
     background-color: var(--gray-100, #f8f9fa);
-    border-inline-start: 1px solid var(--gray-300, #dee2e6);
+    /* A line on whichever side touches the other columns; the container clips the outer edges. */
+    box-shadow: 0 0 0 1px var(--gray-300, #dee2e6);
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -372,8 +380,10 @@ div.playerhud-widget-container.playerhud-widget-container div.ph-widget-right {
 
 @media (max-width: 767.98px) {
     div.playerhud-widget-container.playerhud-widget-container div.ph-widget-right {
+        flex: 0 0 auto;
         width: 100%;
         min-width: 100%;
+        box-shadow: none;
         border-inline-end: none;
         border-inline-start: none;
         background-color: var(--light, #f8f9fa);
@@ -385,6 +395,7 @@ div.playerhud-widget-container.playerhud-widget-container div.ph-widget-actions-
     grid-template-columns: repeat(3, 1fr);
     gap: 4px;
     width: 100%;
+    max-width: 260px;
 }
 div.playerhud-widget-container.playerhud-widget-container div.ph-widget-actions-grid a.btn,
 div.playerhud-widget-container.playerhud-widget-container div.ph-widget-actions-grid button.btn {
@@ -399,6 +410,7 @@ div.playerhud-widget-container.playerhud-widget-container div.ph-widget-actions-
 @media (max-width: 767.98px) {
     div.playerhud-widget-container.playerhud-widget-container div.ph-widget-actions-grid {
         grid-template-columns: repeat(2, 1fr);
+        max-width: none;
     }
 }
 div.playerhud-widget-container.playerhud-widget-container span.ph-quest-notify-dot {
