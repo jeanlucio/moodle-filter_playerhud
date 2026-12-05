@@ -1,5 +1,18 @@
 # Changes
 
+## [v1.9.0] — 2026-12-05
+
+- New: a one-time trade the user already made stays in the content with a disabled "Already
+  redeemed" button, as in the block's shop, instead of disappearing. The owned count under "You
+  pay" is not shown on it.
+- Fix: the player widget keeps its layout in a narrow content column on a wide window (a course
+  format with a narrow column, a side panel, browser zoom): when its three columns no longer fit,
+  the actions move to a full-width row below.
+- Fix: the cooldown badge under a drop shown as an image no longer covers the next line of text.
+- Fix: item, character, group and trade names containing an ampersand showed `&amp;amp;` in the
+  drop, the trade card and the widget.
+- Changed: new activity icon, an original drawing for the Player plugins.
+
 ## [v1.8.0] — 2026-10-15
 
 - Fix: `[PLAYERHUD_TRADE]` shortcodes are resolved by the trade code that block_playerhud now
