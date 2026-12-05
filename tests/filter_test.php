@@ -1448,12 +1448,13 @@ final class filter_test extends advanced_testcase {
     }
 
     /**
-     * A one-time trade the user already performed is no longer offered; one still pending, or a
-     * repeatable trade already performed, is.
+     * A one-time trade the user already performed stays on the page, as in the block's shop, with a
+     * disabled "already redeemed" button and no link to perform it; a repeatable trade already
+     * performed is still offered.
      *
      * @covers \filter_playerhud\output\render::render_trade
      */
-    public function test_render_trade_hidden_once_a_one_time_trade_is_done(): void {
+    public function test_render_trade_shows_a_done_one_time_trade_as_redeemed(): void {
         global $DB, $PAGE, $COURSE;
         $this->resetAfterTest(true);
         [$context, $instanceid, $itemid, $user] = $this->setup_environment();
@@ -1464,12 +1465,24 @@ final class filter_test extends advanced_testcase {
         $repeatable = $this->create_trade($instanceid, $itemid, $rewarditemid);
         $DB->set_field('block_playerhud_trades', 'onetime', 1, ['code' => $onetime]);
         $DB->set_field('block_playerhud_trades', 'onetime', 0, ['code' => $repeatable]);
+        $onetimeid = $DB->get_field('block_playerhud_trades', 'id', ['code' => $onetime]);
+        $repeatableid = $DB->get_field('block_playerhud_trades', 'id', ['code' => $repeatable]);
+        // Enough units to afford both trades, so each card starts with its trade link.
+        for ($i = 0; $i < 2; $i++) {
+            $DB->insert_record('block_playerhud_inventory', (object) [
+                'userid' => $user->id, 'itemid' => $itemid, 'dropid' => 0, 'source' => 'map',
+                'timecreated' => time(), 'xpawarded' => 0,
+            ]);
+        }
+        $redeemed = get_string('trade_redeemed', 'block_playerhud');
         $text = "[PLAYERHUD_TRADE code={$onetime}][PLAYERHUD_TRADE code={$repeatable}]";
 
-        $this->assertSame(2, substr_count((new text_filter($context, []))->filter($text), 'ph-trade-widget-card'));
+        $html = html_entity_decode((new text_filter($context, []))->filter($text));
+        $this->assertSame(2, substr_count($html, 'ph-trade-widget-card'));
+        $this->assertStringNotContainsString($redeemed, $html, 'Nothing is redeemed before the first trade.');
+        $this->assertStringContainsString('tradeid=' . $onetimeid . '&', $html);
 
-        foreach ([$onetime, $repeatable] as $code) {
-            $tradeid = $DB->get_field('block_playerhud_trades', 'id', ['code' => $code]);
+        foreach ([$onetimeid, $repeatableid] as $tradeid) {
             $DB->insert_record('block_playerhud_trade_log', (object) [
                 'tradeid' => $tradeid, 'userid' => $user->id, 'timecreated' => time(),
             ]);
@@ -1477,7 +1490,11 @@ final class filter_test extends advanced_testcase {
         \filter_playerhud\output\render::reset_caches();
         \filter_playerhud\text_filter::reset_caches();
 
-        $this->assertSame(1, substr_count((new text_filter($context, []))->filter($text), 'ph-trade-widget-card'));
+        $html = html_entity_decode((new text_filter($context, []))->filter($text));
+        $this->assertSame(2, substr_count($html, 'ph-trade-widget-card'), 'The done one-time trade keeps its card.');
+        $this->assertSame(1, substr_count($html, '<i class="fa fa-check me-1" aria-hidden="true"></i> ' . $redeemed));
+        $this->assertStringNotContainsString('tradeid=' . $onetimeid . '&', $html);
+        $this->assertStringContainsString('tradeid=' . $repeatableid . '&', $html, 'A repeatable trade is still offered.');
     }
 
     /**

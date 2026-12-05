@@ -599,14 +599,11 @@ class render {
             return '';
         }
 
-        // A one-time trade the user already performed is done for good: the block's shop shows it
-        // as completed and execute_trade() refuses it.
-        if (
-            $trade->onetime == 1
-            && $DB->record_exists('block_playerhud_trade_log', ['tradeid' => $id, 'userid' => $USER->id])
-        ) {
-            return '';
-        }
+        // A one-time trade the user already performed is done for good: execute_trade() refuses it,
+        // so the card stays, as in the block's shop, with a disabled "already redeemed" button and no
+        // trade link.
+        $iscompleted = $trade->onetime == 1
+            && $DB->record_exists('block_playerhud_trade_log', ['tradeid' => $id, 'userid' => $USER->id]);
 
         // Fetch Requirements.
         $sqlreqs = "SELECT req.id, req.itemid, req.qty, i.name, i.image, i.enabled, i.required_class_id
@@ -718,8 +715,10 @@ class render {
             'trade_name' => \block_playerhud\utils::plain_string($trade->name),
             'reqs' => $reqsdata,
             'rewards' => $rewsdata,
-            'trade_url' => $tradeurl->out(false),
+            'trade_url' => $iscompleted ? '' : $tradeurl->out(false),
+            'is_completed' => $iscompleted,
             'can_afford' => $canafford,
+            'str_redeemed' => get_string('trade_redeemed', 'block_playerhud'),
             'str_trade_btn' => get_string('trade_perform', 'block_playerhud'),
             'str_missing_items' => get_string('trade_missing_items', 'block_playerhud'),
             'str_you_pay' => get_string('shop_pay', 'block_playerhud'),

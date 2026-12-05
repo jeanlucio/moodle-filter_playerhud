@@ -33,6 +33,9 @@
              { "qty": 1, "name": "Sword", "is_image": false, "content": "🗡️" }
         ],
         "trade_url": "#",
+        "is_completed": false,
+        "can_afford": true,
+        "str_redeemed": "Already redeemed",
         "str_trade_btn": "Trade",
         "str_you_pay": "You pay",
         "str_you_receive": "You receive"
@@ -107,6 +110,12 @@
             </div>
 
             <div class="text-center mt-3 pt-3 border-top">
+                {{#is_completed}}
+                <button class="btn btn-secondary w-100 fw-bold shadow-sm rounded-3" disabled aria-label="{{str_redeemed}}: {{trade_name}}">
+                    <i class="fa fa-check me-1" aria-hidden="true"></i> {{str_redeemed}}
+                </button>
+                {{/is_completed}}
+                {{^is_completed}}
                 {{#can_afford}}
                 <a href="{{trade_url}}" class="btn btn-success w-100 fw-bold shadow-sm rounded-3" aria-label="{{str_trade_btn}}: {{trade_name}}">
                     <i class="fa fa-exchange me-1" aria-hidden="true"></i> {{str_trade_btn}}
@@ -117,6 +126,7 @@
                     <i class="fa fa-lock me-1" aria-hidden="true"></i> {{str_missing_items}}
                 </button>
                 {{/can_afford}}
+                {{/is_completed}}
             </div>
         </div>
     </div>
