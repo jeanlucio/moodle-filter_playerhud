@@ -71,9 +71,11 @@
                                     <span class="fw-bold fs-6">{{qty}}x</span>
                                     <span class="fw-normal">{{name}}</span>
                                 </div>
+                                {{^is_completed}}
                                 <small class="fw-bold {{qty_class}} ph-text-xs lh-1 text-wrap w-100">
                                     {{#str}} trade_you_have, block_playerhud, {{user_qty}} {{/str}}
                                 </small>
+                                {{/is_completed}}
                             </div>
                         </div>
                         {{/reqs}}

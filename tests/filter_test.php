@@ -1449,8 +1449,8 @@ final class filter_test extends advanced_testcase {
 
     /**
      * A one-time trade the user already performed stays on the page, as in the block's shop, with a
-     * disabled "already redeemed" button and no link to perform it; a repeatable trade already
-     * performed is still offered.
+     * disabled "already redeemed" button, no link to perform it and no owned count under "You pay"
+     * (painted red, it read as missing items); a repeatable trade already performed is still offered.
      *
      * @covers \filter_playerhud\output\render::render_trade
      */
@@ -1475,12 +1475,15 @@ final class filter_test extends advanced_testcase {
             ]);
         }
         $redeemed = get_string('trade_redeemed', 'block_playerhud');
+        // The owned count without its number, to count the lines shown under "You pay".
+        $owned = strstr(get_string('trade_you_have', 'block_playerhud', '#'), '#', true);
         $text = "[PLAYERHUD_TRADE code={$onetime}][PLAYERHUD_TRADE code={$repeatable}]";
 
         $html = html_entity_decode((new text_filter($context, []))->filter($text));
         $this->assertSame(2, substr_count($html, 'ph-trade-widget-card'));
         $this->assertStringNotContainsString($redeemed, $html, 'Nothing is redeemed before the first trade.');
         $this->assertStringContainsString('tradeid=' . $onetimeid . '&', $html);
+        $this->assertSame(2, substr_count($html, $owned));
 
         foreach ([$onetimeid, $repeatableid] as $tradeid) {
             $DB->insert_record('block_playerhud_trade_log', (object) [
@@ -1495,6 +1498,7 @@ final class filter_test extends advanced_testcase {
         $this->assertSame(1, substr_count($html, '<i class="fa fa-check me-1" aria-hidden="true"></i> ' . $redeemed));
         $this->assertStringNotContainsString('tradeid=' . $onetimeid . '&', $html);
         $this->assertStringContainsString('tradeid=' . $repeatableid . '&', $html, 'A repeatable trade is still offered.');
+        $this->assertSame(1, substr_count($html, $owned), 'The done trade no longer shows what the student owns.');
     }
 
     /**
