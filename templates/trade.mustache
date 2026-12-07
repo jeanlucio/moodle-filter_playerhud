@@ -27,7 +27,7 @@
     {
         "trade_name": "Mystic Trade",
         "reqs": [
-            { "qty": 3, "name": "Wood", "is_image": false, "content": "🪵" }
+            { "itemid": 7, "qty": 3, "name": "Wood", "is_image": false, "content": "🪵", "user_qty": 3, "qty_class": "text-success" }
         ],
         "rewards": [
              { "qty": 1, "name": "Sword", "is_image": false, "content": "🗡️" }
@@ -35,6 +35,7 @@
         "trade_url": "#",
         "is_completed": false,
         "can_afford": true,
+        "str_missing_items": "Missing items",
         "str_redeemed": "Already redeemed",
         "str_trade_btn": "Trade",
         "str_you_pay": "You pay",
@@ -42,7 +43,7 @@
     }
 }}
 <div class="filter_playerhud d-inline-block text-start">
-    <div class="card ph-trade-widget-card shadow-sm my-3" role="group" aria-label="{{trade_name}}">
+    <div class="card ph-trade-widget-card shadow-sm my-3" role="group" aria-label="{{trade_name}}"{{^is_completed}} data-ph-trade-open="1"{{/is_completed}}>
         <div class="card-header bg-light border-bottom text-center py-2">
             <h6 class="mb-0 fw-bold text-dark">
                 <i class="fa fa-shopping-cart me-1 text-primary" aria-hidden="true"></i> {{trade_name}}
@@ -57,7 +58,7 @@
                     </div>
                     <div class="d-flex flex-column gap-2 align-items-center">
                         {{#reqs}}
-                        <div class="badge bg-white text-dark border text-wrap d-flex align-items-center p-1 pe-2 shadow-sm w-100 text-start" title="{{name}}">
+                        <div class="badge bg-white text-dark border text-wrap d-flex align-items-center p-1 pe-2 shadow-sm w-100 text-start" title="{{name}}"{{^is_completed}} data-ph-req-itemid="{{itemid}}" data-ph-req-qty="{{qty}}" data-ph-req-have="{{user_qty}}"{{/is_completed}}>
                             <div class="me-2 flex-shrink-0 ph-trade-item-icon rounded-2">
                                 {{#is_image}}
                                     <img src="{{url}}" alt="" class="img-fluid w-100 h-100 object-fit-contain rounded-2">
@@ -72,7 +73,7 @@
                                     <span class="fw-normal">{{name}}</span>
                                 </div>
                                 {{^is_completed}}
-                                <small class="fw-bold {{qty_class}} ph-text-xs lh-1 text-wrap w-100">
+                                <small class="fw-bold {{qty_class}} ph-text-xs lh-1 text-wrap w-100 ph-trade-owned">
                                     {{#str}} trade_you_have, block_playerhud, {{user_qty}} {{/str}}
                                 </small>
                                 {{/is_completed}}
@@ -118,16 +119,13 @@
                 </button>
                 {{/is_completed}}
                 {{^is_completed}}
-                {{#can_afford}}
-                <a href="{{trade_url}}" class="btn btn-success w-100 fw-bold shadow-sm rounded-3" aria-label="{{str_trade_btn}}: {{trade_name}}">
+                {{! Both are rendered so filter_collect.js can swap them when a collection on this page changes the balance. }}
+                <a href="{{trade_url}}" class="btn btn-success w-100 fw-bold shadow-sm rounded-3" data-ph-trade-action="perform" aria-label="{{str_trade_btn}}: {{trade_name}}"{{^can_afford}} hidden{{/can_afford}}>
                     <i class="fa fa-exchange me-1" aria-hidden="true"></i> {{str_trade_btn}}
                 </a>
-                {{/can_afford}}
-                {{^can_afford}}
-                <button class="btn btn-outline-secondary w-100 fw-bold shadow-sm rounded-3" disabled aria-label="{{str_missing_items}}: {{trade_name}}">
+                <button class="btn btn-outline-secondary w-100 fw-bold shadow-sm rounded-3" disabled data-ph-trade-action="locked" aria-label="{{str_missing_items}}: {{trade_name}}"{{#can_afford}} hidden{{/can_afford}}>
                     <i class="fa fa-lock me-1" aria-hidden="true"></i> {{str_missing_items}}
                 </button>
-                {{/can_afford}}
                 {{/is_completed}}
             </div>
         </div>

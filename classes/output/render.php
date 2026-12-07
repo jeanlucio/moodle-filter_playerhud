@@ -673,6 +673,7 @@ class render {
                 }
 
                 $reqsdata[] = [
+                    'itemid' => (int) $req->itemid,
                     'qty' => $req->qty,
                     'name' => \block_playerhud\utils::plain_string($req->name),
                     'is_image' => $media['is_image'],

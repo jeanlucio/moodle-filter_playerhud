@@ -932,8 +932,7 @@ final class filter_test extends advanced_testcase {
         $filter = new text_filter($context, []);
         $filteredtext = $filter->filter("Offer: [PLAYERHUD_TRADE code={$code}]");
 
-        $this->assertStringContainsString('btn-success', $filteredtext);
-        $this->assertStringNotContainsString('btn-outline-secondary', $filteredtext);
+        $this->assertSame(['perform'], $this->visible_trade_actions($filteredtext));
     }
 
     /**
@@ -1277,6 +1276,26 @@ final class filter_test extends advanced_testcase {
     }
 
     /**
+     * The trade buttons of the rendered HTML that are not hidden, in document order.
+     *
+     * A card that is still open renders both the trade link and the locked button, and hides one of
+     * them, so filter_collect.js can swap them after a collection without reloading the page.
+     *
+     * @param string $html Filtered HTML.
+     * @return string[] Values of data-ph-trade-action ("perform" or "locked") of the visible buttons.
+     */
+    protected function visible_trade_actions(string $html): array {
+        preg_match_all('/<(?:a|button)\b[^>]*data-ph-trade-action="(perform|locked)"[^>]*>/', $html, $matches, PREG_SET_ORDER);
+        $visible = [];
+        foreach ($matches as [$tag, $action]) {
+            if (!preg_match('/\shidden(?:[\s>=]|$)/', $tag)) {
+                $visible[] = $action;
+            }
+        }
+        return $visible;
+    }
+
+    /**
      * Helper to insert a second item in the block instance.
      *
      * @param int $instanceid The block instance ID.
@@ -1434,7 +1453,7 @@ final class filter_test extends advanced_testcase {
             'userid' => $user->id, 'itemid' => $itemid, 'dropid' => 0, 'source' => 'map', 'timecreated' => time(),
         ]);
         $html = (new text_filter($context, []))->filter($shortcode);
-        $this->assertStringContainsString('btn-success', $html);
+        $this->assertSame(['perform'], $this->visible_trade_actions($html));
 
         foreach (['consumed', 'revoked'] as $source) {
             \filter_playerhud\output\render::reset_caches();
@@ -1443,7 +1462,7 @@ final class filter_test extends advanced_testcase {
 
             $html = (new text_filter($context, []))->filter($shortcode);
             $this->assertStringContainsString('ph-trade-widget-card', $html);
-            $this->assertStringNotContainsString('btn-success', $html, "A {$source} unit must not be payable.");
+            $this->assertSame(['locked'], $this->visible_trade_actions($html), "A {$source} unit must not be payable.");
         }
     }
 
@@ -1566,5 +1585,46 @@ final class filter_test extends advanced_testcase {
                 basename($file) . ' must declare @package filter_playerhud.'
             );
         }
+    }
+
+    /**
+     * An open trade card carries what filter_collect.js needs to refresh it after a collection: the
+     * item, quantity and balance of each requirement, and the trade link even while it cannot be
+     * paid (hidden, with the locked button shown). A done one-time trade carries none of it, so a
+     * collection never brings its link back.
+     */
+    public function test_render_trade_carries_the_live_update_hooks(): void {
+        global $DB, $PAGE, $COURSE;
+        $this->resetAfterTest(true);
+        [$context, $instanceid, $itemid, $user] = $this->setup_environment();
+        $PAGE->set_url('/course/view.php', ['id' => $COURSE->id]);
+        $PAGE->set_course($COURSE);
+        $code = $this->create_trade($instanceid, $itemid, $this->create_item($instanceid));
+        $tradeid = $DB->get_field('block_playerhud_trades', 'id', ['code' => $code]);
+        $DB->set_field('block_playerhud_trade_reqs', 'qty', 3, ['tradeid' => $tradeid]);
+        $shortcode = "[PLAYERHUD_TRADE code={$code}]";
+
+        $html = html_entity_decode((new text_filter($context, []))->filter($shortcode));
+        $this->assertStringContainsString('data-ph-trade-open="1"', $html);
+        $this->assertStringContainsString(
+            "data-ph-req-itemid=\"{$itemid}\" data-ph-req-qty=\"3\" data-ph-req-have=\"0\"",
+            $html
+        );
+        $this->assertStringContainsString('ph-trade-owned', $html);
+        $this->assertStringContainsString('tradeid=' . $tradeid . '&', $html, 'The link is there, hidden, to be shown later.');
+        $this->assertSame(['locked'], $this->visible_trade_actions($html));
+
+        $DB->set_field('block_playerhud_trades', 'onetime', 1, ['id' => $tradeid]);
+        $DB->insert_record('block_playerhud_trade_log', (object) [
+            'tradeid' => $tradeid, 'userid' => $user->id, 'timecreated' => time(),
+        ]);
+        \filter_playerhud\output\render::reset_caches();
+        \filter_playerhud\text_filter::reset_caches();
+
+        $html = (new text_filter($context, []))->filter($shortcode);
+        $this->assertStringContainsString('ph-trade-widget-card', $html);
+        $this->assertStringNotContainsString('data-ph-trade-open', $html);
+        $this->assertStringNotContainsString('data-ph-req-itemid', $html);
+        $this->assertSame([], $this->visible_trade_actions($html));
     }
 }
