@@ -276,11 +276,15 @@ div.playerhud-widget-container.playerhud-widget-container div.ph-widget-left {
         border-bottom: 1px solid var(--gray-300, #dee2e6);
     }
 }
+/* A long name wraps onto a second line before it is cut, so more than the first name stays readable. */
 div.playerhud-widget-container.playerhud-widget-container div.ph-widget-username {
     max-width: 100%;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow-wrap: anywhere;
     line-height: 1.2;
     color: var(--body-color, #212529);
 }
