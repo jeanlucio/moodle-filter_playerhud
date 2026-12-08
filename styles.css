@@ -318,6 +318,16 @@ div.playerhud-widget-container.playerhud-widget-container div.ph-widget-avatar i
     -o-object-fit: cover;
     object-fit: cover;
     display: block;
+    margin-inline-end: 0;
+}
+/* The core has no 75px initials circle: without this, the circle shrinks to the size of its text. */
+div.playerhud-widget-container.playerhud-widget-container div.ph-widget-avatar .userinitials {
+    width: 75px;
+    height: 75px;
+    font-size: 1.6rem;
+    margin-inline-end: 0;
+    border: 3px solid var(--light, #fff);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
 }
 /*
  * The widget lays itself out by the room it has, not by the window: a narrow course column (a course format,
