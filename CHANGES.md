@@ -1,5 +1,15 @@
 # Changes
 
+## [v1.10.0] — 2026-12-08
+
+- New: a trade card refreshes after the user collects one of its items in the same page: the owned
+  count and the trade button update without reloading. Requires block_playerhud v1.15.0 or later;
+  with an older block the card updates on the next page load, as before.
+- Fix: the initials shown in the widget for a user without a profile picture are as large as a
+  picture.
+- Fix: a long name in the widget wraps onto a second line before it is cut, instead of showing
+  little more than the first name.
+
 ## [v1.9.0] — 2026-12-05
 
 - New: a one-time trade the user already made stays in the content with a disabled "Already
