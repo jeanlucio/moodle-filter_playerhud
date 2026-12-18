@@ -379,10 +379,12 @@ class render {
         }
 
         // Prepare Data for Template.
+        // The code shows the block the student reached the content holding the shortcode: the id alone can be guessed.
         $collecturl = new moodle_url('/blocks/playerhud/collect.php', [
             'instanceid' => $blockinstanceid,
             'dropid' => $dropid,
             'courseid' => $COURSE->id,
+            'code' => $data->code,
             'sesskey' => sesskey(),
         ]);
         // The description is always a string by this point: the mystery-item branch uses
@@ -704,10 +706,14 @@ class render {
         $returnurlparam = $PAGE->url->out_as_local_url(false);
 
         // Action URL to process the trade.
+        // A trade left out of the shop is made only with its code, which the block checks against the one it stores.
+        $tradecode = (string) $trade->code !== '' ? $trade->code
+            : \block_playerhud\utils::legacy_trade_code((int) $trade->id, $trade->timecreated);
         $tradeurl = new moodle_url('/blocks/playerhud/process_trade.php', [
             'courseid' => $COURSE->id,
             'instanceid' => $blockinstanceid,
             'tradeid' => $id,
+            'code' => $tradecode,
             'sesskey' => sesskey(),
             'returnurl' => $returnurlparam,
         ]);

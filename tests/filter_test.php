@@ -837,6 +837,64 @@ final class filter_test extends advanced_testcase {
     }
 
     /**
+     * The collect link of a drop carries the drop code, and the block collects the drop through it.
+     *
+     * @covers \filter_playerhud\output\render
+     */
+    public function test_render_drop_link_carries_the_code_the_block_asks_for(): void {
+        global $USER;
+        $this->resetAfterTest(true);
+        [$context, $instanceid, $itemid] = $this->setup_environment();
+        $this->create_drop($instanceid, $itemid, 'K7Q2ZB');
+
+        $filteredtext = (new text_filter($context, []))->filter('Find: [PLAYERHUD_DROP code=K7Q2ZB]');
+
+        $this->assertSame(1, preg_match('#href="([^"]*/blocks/playerhud/collect\.php[^"]*)"#', $filteredtext, $match));
+        parse_str((string) parse_url(html_entity_decode($match[1]), PHP_URL_QUERY), $params);
+        $this->assertSame('K7Q2ZB', $params['code'] ?? '');
+        $result = \block_playerhud\external\collect_item::execute(
+            (int) $params['instanceid'],
+            (int) $params['dropid'],
+            (int) $params['courseid'],
+            $params['code']
+        );
+        $this->assertTrue($result['success'], $result['message']);
+        $this->assertTrue(\block_playerhud\game::has_item((int) $USER->id, $itemid));
+    }
+
+    /**
+     * The link of a trade left out of the shop carries the trade code, which the block asks for.
+     *
+     * @covers \filter_playerhud\output\render
+     */
+    public function test_render_trade_link_carries_the_code_the_block_asks_for(): void {
+        global $DB, $PAGE, $COURSE, $USER;
+        $this->resetAfterTest(true);
+        [$context, $instanceid, $itemid] = $this->setup_environment();
+        $PAGE->set_url('/course/view.php', ['id' => $COURSE->id]);
+        $tradeid = $DB->insert_record('block_playerhud_trades', (object) [
+            'blockinstanceid' => $instanceid, 'name' => 'Gift', 'groupid' => 0,
+            'centralized' => 0, 'onetime' => 0, 'timecreated' => time(),
+        ]);
+        $DB->insert_record('block_playerhud_trade_rewards', (object) ['tradeid' => $tradeid, 'itemid' => $itemid, 'qty' => 1]);
+        $code = \block_playerhud\utils::assign_trade_code((int) $tradeid);
+
+        $filteredtext = (new text_filter($context, []))->filter("Offer: [PLAYERHUD_TRADE code={$code}]");
+
+        $this->assertSame(1, preg_match('#href="([^"]*/blocks/playerhud/process_trade\.php[^"]*)"#', $filteredtext, $match));
+        parse_str((string) parse_url(html_entity_decode($match[1]), PHP_URL_QUERY), $params);
+        $this->assertSame($code, $params['code'] ?? '');
+        \block_playerhud\trade_manager::execute_trade(
+            (int) $params['tradeid'],
+            (int) $USER->id,
+            (int) $params['instanceid'],
+            (int) $params['courseid'],
+            $params['code']
+        );
+        $this->assertTrue(\block_playerhud\game::has_item((int) $USER->id, $itemid));
+    }
+
+    /**
      * A valid trade code must resolve and render the trade card with its requirements.
      *
      * @covers \filter_playerhud\output\render::render_trade_by_code
