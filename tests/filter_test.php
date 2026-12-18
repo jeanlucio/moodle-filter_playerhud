@@ -863,7 +863,8 @@ final class filter_test extends advanced_testcase {
     }
 
     /**
-     * The link of a trade left out of the shop carries the trade code, which the block asks for.
+     * The link of a trade left out of the shop carries the signature the block asks for, not the code of the shortcode,
+     * which for an older trade is derived from its id.
      *
      * @covers \filter_playerhud\output\render
      */
@@ -883,7 +884,8 @@ final class filter_test extends advanced_testcase {
 
         $this->assertSame(1, preg_match('#href="([^"]*/blocks/playerhud/process_trade\.php[^"]*)"#', $filteredtext, $match));
         parse_str((string) parse_url(html_entity_decode($match[1]), PHP_URL_QUERY), $params);
-        $this->assertSame($code, $params['code'] ?? '');
+        $this->assertSame(\block_playerhud\utils::trade_link_token((int) $tradeid), $params['code'] ?? '');
+        $this->assertNotSame(strtoupper($code), strtoupper($params['code']));
         \block_playerhud\trade_manager::execute_trade(
             (int) $params['tradeid'],
             (int) $USER->id,

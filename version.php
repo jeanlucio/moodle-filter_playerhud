@@ -25,9 +25,9 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'filter_playerhud';
-$plugin->version   = 2026121800;
+$plugin->version   = 2026121801;
 $plugin->requires  = 2024100700;        // Requires: Moodle 4.5+.
 $plugin->supported = [405, 503];
 $plugin->maturity  = MATURITY_STABLE;
 $plugin->release   = 'v1.10.0';
-$plugin->dependencies = ['block_playerhud' => 2026121800]; // Needs the block that checks the codes it sends.
+$plugin->dependencies = ['block_playerhud' => 2026121801]; // Needs the block that checks what its links send.

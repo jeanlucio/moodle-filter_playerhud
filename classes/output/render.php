@@ -706,14 +706,13 @@ class render {
         $returnurlparam = $PAGE->url->out_as_local_url(false);
 
         // Action URL to process the trade.
-        // A trade left out of the shop is made only with its code, which the block checks against the one it stores.
-        $tradecode = (string) $trade->code !== '' ? $trade->code
-            : \block_playerhud\utils::legacy_trade_code((int) $trade->id, $trade->timecreated);
+        // A trade left out of the shop is made only with the signature of its link, which the block checks. It is not the
+        // code of the shortcode: an older trade's code is derived from its id, so it would let a student work out others.
         $tradeurl = new moodle_url('/blocks/playerhud/process_trade.php', [
             'courseid' => $COURSE->id,
             'instanceid' => $blockinstanceid,
             'tradeid' => $id,
-            'code' => $tradecode,
+            'code' => \block_playerhud\utils::trade_link_token((int) $trade->id),
             'sesskey' => sesskey(),
             'returnurl' => $returnurlparam,
         ]);
