@@ -1,5 +1,12 @@
 # Changes
 
+## [v1.11.0] — 2026-12-19
+
+- Changed: the collect link of a drop carries the code of its shortcode, and the link of a trade
+  carries a signature made with a secret of the site. block_playerhud v1.18.0 checks them, so
+  students can no longer collect drops or make trades by trying ids. Requires block_playerhud
+  v1.18.0 or later.
+
 ## [v1.10.0] — 2026-12-08
 
 - New: a trade card refreshes after the user collects one of its items in the same page: the owned
