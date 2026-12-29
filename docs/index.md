@@ -26,6 +26,11 @@ HTML-supported activities, integrating seamlessly with the PlayerHUD gamificatio
 
 <p class="page-hint">👈 Use the sidebar to jump to any section on this page.</p>
 
+<div class="video-embed">
+  <iframe src="https://www.youtube-nocookie.com/embed/GQzy9Ewi-mM?start=120" title="PlayerHUD Filter — Moodle Gamification Suite Walkthrough (English)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div>
+<p class="video-caption">🎬 Starts at the Filter chapter: <a href="https://youtu.be/GQzy9Ewi-mM?t=120" target="_blank" rel="noopener">Watch on YouTube (English)</a> · <a href="https://youtu.be/QDVmGMYfBH0?t=132" target="_blank" rel="noopener">Assistir em Português</a></p>
+
 ---
 
 <span id="screenshots"></span>

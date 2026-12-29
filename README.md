@@ -23,6 +23,8 @@ The **PlayerHUD Filter** is a required companion plugin for the [PlayerHUD Block
 
 📚 **[Full documentation](https://jeanlucio.github.io/moodle-filter_playerhud/)** — features, shortcode syntax reference, the PlayerGames ecosystem, security details, and the full test suite breakdown.
 
+🎬 **[Video walkthrough (YouTube)](https://youtu.be/GQzy9Ewi-mM?t=120)** — PlayerHUD suite overview starting at the Filter chapter ([also in Portuguese](https://youtu.be/QDVmGMYfBH0?t=132)).
+
 ### 📦 Requirements
 
 | Component | Version |
@@ -73,6 +75,8 @@ Maintained by [Jean Lúcio](https://github.com/jeanlucio).
 O **Filtro PlayerHUD** é um plugin complementar obrigatório do [Bloco PlayerHUD](https://github.com/jeanlucio/moodle-block_playerhud). Ele permite inserir drops de itens colecionáveis, ofertas de troca e o widget compacto do HUD diretamente no conteúdo do curso Moodle por meio de shortcodes.
 
 📚 **[Documentação completa](https://jeanlucio.github.io/moodle-filter_playerhud/pt.html)** — funcionalidades, referência da sintaxe de shortcode, o ecossistema PlayerGames, detalhes de segurança, e o detalhamento completo da suíte de testes.
+
+🎬 **[Vídeo demonstrativo (YouTube)](https://youtu.be/QDVmGMYfBH0?t=132)** — visão geral da suíte PlayerHUD a partir do capítulo do Filtro ([também em inglês](https://youtu.be/GQzy9Ewi-mM?t=120)).
 
 ### 📦 Requisitos
 
