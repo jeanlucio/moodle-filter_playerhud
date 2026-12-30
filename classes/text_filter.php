@@ -165,6 +165,8 @@ class text_filter extends \core_filters\text_filter {
                 'label' => get_string('next_collection_in', 'block_playerhud'),
                 'min'   => get_string('time_min', 'block_playerhud'),
                 'sec'   => get_string('time_sec', 'block_playerhud'),
+                // The countdowns run on the server clock, not on that of the device.
+                'now'   => time(),
             ];
 
             if (isset($PAGE) && $PAGE->requires) {

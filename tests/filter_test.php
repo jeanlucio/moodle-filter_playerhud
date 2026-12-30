@@ -1687,4 +1687,26 @@ final class filter_test extends advanced_testcase {
         $this->assertStringNotContainsString('data-ph-req-itemid', $html);
         $this->assertSame([], $this->visible_trade_actions($html));
     }
+
+    /**
+     * The countdowns of the page get the time of the server, so a device whose clock runs fast does not see them expire
+     * early and reload the page over and over.
+     *
+     * @covers \filter_playerhud\text_filter::filter
+     */
+    public function test_countdowns_get_the_server_time(): void {
+        global $PAGE;
+        $this->resetAfterTest(true);
+        [$context, $instanceid, $itemid] = $this->setup_environment();
+        $this->create_drop($instanceid, $itemid, 'NOWCODE');
+        $PAGE->set_url('/');
+        $before = time();
+
+        (new text_filter($context, []))->filter('[PLAYERHUD_DROP code=NOWCODE]');
+
+        $js = $PAGE->requires->get_end_code();
+        $this->assertSame(1, preg_match('/block_playerhud\/timers.*?"now":(\d+)/s', $js, $matches));
+        $this->assertGreaterThanOrEqual($before, (int) $matches[1]);
+        $this->assertLessThanOrEqual(time(), (int) $matches[1]);
+    }
 }
