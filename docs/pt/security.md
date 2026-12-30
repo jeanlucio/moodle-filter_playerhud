@@ -1,4 +1,4 @@
-# 🔐 Segurança e Conformidade
+# 🔐 Segurança e Privacidade
 
 * **Controle de acesso baseado em capability:** todo shortcode reverifica `block/playerhud:view`
   no momento da renderização — um usuário sem essa capability vê o shortcode totalmente

@@ -1,4 +1,4 @@
-# 🔐 Security & Compliance
+# 🔐 Security & Privacy
 
 * **Capability-based access control:** every shortcode re-checks `block/playerhud:view` at
   render time — a user who is denied that capability sees the shortcode stripped out entirely,
